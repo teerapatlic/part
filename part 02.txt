@@ -1,0 +1,41 @@
+1.จัดเก็บข้อมูลซัพพลายเออร์: รหัส, ชื่อบริษัท, ข้อมูลติดต่อ
+2.จัดเก็บข้อมูลวัตถุดิบ: รหัส, ชื่อวัตถุดิบ, หน่วยนับ (กิโลกรัม/ชิ้น/ลิตร ฯลฯ)
+3.ความสัมพันธ์: ซัพพลายเออร์ 1 รายส่งวัตถุดิบได้หลายชนิด และวัตถุดิบ 1 ชนิดมีซัพพลายเออร์ได้หลายราย (M:N)
+4.ต้องมี “บันทึกการรับวัตถุดิบ (Receiving Logs)” ระบุ: ใครส่งอะไร ปริมาณเท่าใด วันที่และเวลาใด
+
+ ตารางเก็บข้อมูลซัพพลายเออร์
+CREATE TABLE Suppliers (
+    supplier_id INT PRIMARY KEY AUTO_INCREMENT,
+    company_name VARCHAR(255) NOT NULL,
+    contact_info TEXT
+);
+
+ ตารางเก็บข้อมูลวัตถุดิบ
+CREATE TABLE RawMaterials (
+    material_id INT PRIMARY KEY AUTO_INCREMENT,
+    material_name VARCHAR(255) NOT NULL,
+    unit_of_measure VARCHAR(50) NOT NULL -- e.g., 'KG', 'PIECE', 'LITER'
+);
+
+ ตารางเชื่อมความสัมพันธ์ Many-to-Many ระหว่าง Suppliers และ RawMaterials
+ ทำหน้าที่เป็นแคตตาล็อกว่าใครขายอะไรได้บ้างในราคาเท่าไหร่
+CREATE TABLE SupplierMaterials (
+    supplier_id INT,
+    material_id INT,
+    price_per_unit DECIMAL(10, 2) NOT NULL,
+    PRIMARY KEY (supplier_id, material_id),
+    FOREIGN KEY (supplier_id) REFERENCES Suppliers(supplier_id),
+    FOREIGN KEY (material_id) REFERENCES RawMaterials(material_id)
+);
+
+ ตารางบันทึกเหตุการณ์การรับวัตถุดิบ
+CREATE TABLE ReceivingLogs (
+    log_id INT PRIMARY KEY AUTO_INCREMENT,
+    supplier_id INT,
+    material_id INT,
+    quantity_received DECIMAL(10, 3) NOT NULL,
+    unit_cost DECIMAL(10, 2) NOT NULL, -- ต้นทุน ณ วันที่รับของ
+    received_timestamp TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (supplier_id) REFERENCES Suppliers(supplier_id),
+    FOREIGN KEY (material_id) REFERENCES RawMaterials(material_id)
+);
