@@ -1,0 +1,46 @@
+1.(DML - 5 คะแนน) พบข้อผิดพลาด: event_id = 501 บันทึก parts_produced เป็น 950 แต่ค่าที่ถูกต้องคือ 985 เขียนคำสั่ง UPDATE เพื่อแก้ไข
+(ตอบ) UPDATE production_events
+SET parts_produced = 985
+WHERE event_id = 501;
+
+2.(JOIN - 10 คะแนน) สร้างรายงานแสดง “ชื่อเครื่องจักร, ชื่อกะการทำงาน, parts_produced” ของทุกเหตุการณ์การผลิต
+(ตอบ) SELECT
+    m.machine_name,
+    s.shift_name,
+    p.parts_produced
+FROM
+    production_events p
+JOIN
+    machines m ON p.machine_id_fk = m.machine_id
+JOIN
+    shifts s ON p.shift_id_fk = s.shift_id
+ORDER BY
+    m.machine_name,
+    p.start_time;
+
+3.(GROUP BY / SUM - 10 คะแนน) แสดง “ชื่อเครื่องจักร, ผลรวมชิ้นงาน (parts_produced)” ของแต่ละเครื่องจักร
+(ตอบ) SELECT
+    m.machine_name,
+    SUM(p.parts_produced) AS total_parts_produced
+FROM
+    production_events p
+JOIN
+    machines m ON p.machine_id_fk = m.machine_id
+GROUP BY
+    m.machine_name
+ORDER BY
+    total_parts_produced DESC;
+
+4.(ท้าทาย - 5 คะแนน) หา “กะการทำงาน” ที่มี “ค่าเฉลี่ยจำนวนชิ้นงานต่อเหตุการณ์” สูงที่สุด (ผลลัพธ์ 1 แถว)
+(ตอบ) SELECT
+    s.shift_name,
+    AVG(p.parts_produced) AS average_parts_per_event
+FROM
+    production_events p
+JOIN
+    shifts s ON p.shift_id_fk = s.shift_id
+GROUP BY
+    s.shift_name
+ORDER BY
+    average_parts_per_event DESC
+LIMIT 1;
